@@ -4,72 +4,63 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * "Signal" design system.
+ * Cool neutral ink/paper, one phosphor-lime accent.
+ * Shape rule: 6px for panels, controls and inputs; full pill only for status chips.
+ */
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
-
-  --color-ring: var(--accent);
-  --color-input: var(--border);
-  --color-border: var(--border);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
-  --color-card-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-ink: var(--accent-ink);
+  --color-border: var(--line-strong);
+  --color-input: var(--line-strong);
+  --color-ring: var(--accent-ink);
   --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1rem;
-  --radius-full: 9999px;
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --animate-highlight: highlight 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
 
-/* CommitsGrid Animations - 100% GPU Composited (transform & opacity only) */
-@keyframes highlight {
-  0% {
-    opacity: 0.15;
-    transform: scale(0.85);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-highlight {
-  animation: highlight 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-  will-change: transform, opacity;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
-  /* Custom Easing Tokens */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --duration-fast: 150ms;
-  --duration-normal: 200ms;
-  --duration-slow: 300ms;
-  --duration-scroll: 600ms;
-
-  /* Color Palette - Light Mode */
-  --background: #fafafa;
-  --foreground: #0a0a0a;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #2563eb;
-  --accent-foreground: #ffffff;
-  --border: #e4e4e7;
+  --background: #f3f4f5;
   --surface: #ffffff;
+  --foreground: #0c0e11;
+  --muted: #e8eaec;
+  --muted-foreground: #4f555d;
+  --faint: #868c94;
+  --line: rgb(12 14 17 / 0.08);
+  --line-strong: rgb(12 14 17 / 0.14);
+  --accent: #c4f04a;
+  --accent-foreground: #0c0e11;
+  /* Accent used as text/strokes: darker in light mode to keep AA contrast. */
+  --accent-ink: #3b6400;
+  --destructive: #c42b2b;
+  --field-line: 12 14 17;
+  --field-glow: 59 100 0;
 
+  /* shadcn compatibility */
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--surface);
@@ -78,80 +69,229 @@
   --primary-foreground: var(--background);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --destructive: #ef4444;
-  --input: var(--border);
-  --ring: var(--accent);
+  --border: var(--line-strong);
+  --input: var(--line-strong);
+  --ring: var(--accent-ink);
+
+  color-scheme: light;
 }
 
 .dark {
-  /* Color Palette - Dark Mode */
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --muted: #141416;
-  --muted-foreground: #a1a1aa;
-  --accent: #2563eb;
-  --accent-foreground: #ffffff;
-  --border: #27272a;
-  --surface: #1c1c1e;
+  --background: #0a0b0d;
+  --surface: #111316;
+  --foreground: #eceef0;
+  --muted: #171a1e;
+  --muted-foreground: #9aa0a8;
+  --faint: #636971;
+  --line: rgb(236 238 240 / 0.07);
+  --line-strong: rgb(236 238 240 / 0.13);
+  --accent: #c4f04a;
+  --accent-foreground: #0a0b0d;
+  --accent-ink: #c4f04a;
+  --destructive: #ff6b6b;
+  --field-line: 236 238 240;
+  --field-glow: 196 240 74;
 
-  --card: var(--surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--surface);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --destructive: #f87171;
-  --input: var(--border);
-  --ring: var(--accent);
+  color-scheme: dark;
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-line-strong;
   }
-  body {
-    @apply bg-background text-foreground antialiased selection:bg-accent/20 selection:text-accent;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  }
+
   html {
     @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "ss01", "ss02", "cv01";
+    text-rendering: optimizeLegibility;
+    caret-color: var(--accent-ink);
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 999px;
+    border: 3px solid var(--background);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 
-/* Subtle dot-grid texture for visual depth */
-.bg-grid-pattern {
-  background-size: 28px 28px;
-  background-image: radial-gradient(circle, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
+/* Numerals in data read as a column, not a sentence. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
-.dark .bg-grid-pattern {
-  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+/* Display voice: Mona Sans pushed wide. */
+.font-wide {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 125;
+  font-stretch: 125%;
 }
 
-/* Tactile press response */
-.press-feedback {
-  transition: transform var(--duration-fast) var(--ease-out);
-}
-.press-feedback:active {
-  transform: scale(0.97);
+/* ---------- Hero name: condensed -> wide, letter by letter ---------- */
+@keyframes name-expand {
+  from {
+    opacity: 0;
+    font-variation-settings: "wdth" 75, "wght" 300;
+    transform: translateY(0.18em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    font-variation-settings: "wdth" 125, "wght" 760;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 
-/* Visible focus styling */
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.name-letter {
+  display: inline-block;
+  font-variation-settings: "wdth" 125, "wght" 760;
 }
 
-/* Touch device protection: disable persistent hover transforms on tap */
+@media (prefers-reduced-motion: no-preference) {
+  .name-letter {
+    animation: name-expand 1.1s var(--ease-out-expo) both;
+    animation-delay: calc(120ms + var(--i) * 38ms);
+  }
+
+  .rise {
+    animation: rise 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Pipeline beams ---------- */
+@keyframes beam-dash {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: calc(var(--beam-travel) * 1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beam-pulse {
+    display: none;
+  }
+}
+
+/* ---------- Availability pulse (real status, used once) ---------- */
+@keyframes status-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+.status-ping {
+  animation: status-ping 2.4s var(--ease-out-quint) infinite;
+}
+
+/* ---------- Mono logo rendered from an SVG mask, tinted by currentColor ---------- */
+.logo-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+
+/* ---------- Grain: fixed, non-scrolling, never on content layers ---------- */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark .grain::after {
+  opacity: 0.05;
+}
+
+/* ---------- Theme switch: circular reveal from the toggle ---------- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 0.55s var(--ease-out-expo);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+  to {
+    clip-path: circle(150% at var(--vt-x, 50%) var(--vt-y, 0%));
+  }
+}
+
+/* Touch: no sticky hover transforms. */
 @media (hover: none) {
-  *:hover {
+  .hover-lift:hover {
     transform: none !important;
   }
 }
 
-/* Accessibility: strict reduced-motion guarantee */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -163,60 +303,61 @@
   }
 }
 
-/* Preloader Hardware-Accelerated Animations (GPU Compositor Thread) */
-@keyframes preloader-progress {
-  0% {
-    transform: scaleX(0);
-  }
-  65% {
-    transform: scaleX(0.72);
-  }
-  100% {
-    transform: scaleX(1);
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none !important;
+    background: var(--background) !important;
   }
 }
 
-@keyframes preloader-word-1 {
-  0% {
+/* ---------- Pipeline packet ---------- */
+@keyframes packet-x {
+  from {
+    left: 0;
     opacity: 0;
-    transform: translateY(8px);
   }
-  12%, 26% {
+  30% {
     opacity: 1;
-    transform: translateY(0px);
   }
-  32%, 100% {
-    opacity: 0;
-    transform: translateY(-8px);
+  to {
+    left: calc(100% - 5px);
+    opacity: 1;
   }
 }
 
-@keyframes preloader-word-2 {
-  0%, 28% {
+@keyframes packet-y {
+  from {
+    top: 0;
     opacity: 0;
-    transform: translateY(8px);
   }
-  36%, 58% {
+  30% {
     opacity: 1;
-    transform: translateY(0px);
   }
-  64%, 100% {
-    opacity: 0;
-    transform: translateY(-8px);
+  to {
+    top: calc(100% - 5px);
+    opacity: 1;
   }
 }
 
-@keyframes preloader-word-3 {
-  0%, 62% {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  70%, 96% {
-    opacity: 1;
-    transform: translateY(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px);
+/* ---------- Hero field: strongest top-right, quiet behind the text, gone at the fold ---------- */
+.field-mask {
+  -webkit-mask-image:
+    radial-gradient(115% 95% at 78% 30%, #000 25%, transparent 80%),
+    linear-gradient(to bottom, #000 62%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(115% 95% at 78% 30%, #000 25%, transparent 80%),
+    linear-gradient(to bottom, #000 62%, transparent 98%);
+  mask-composite: intersect;
+}
+
+@media (max-width: 767px) {
+  .field-mask {
+    -webkit-mask-image:
+      radial-gradient(140% 70% at 70% 20%, #000 20%, transparent 85%),
+      linear-gradient(to bottom, #000 50%, transparent 95%);
+    mask-image:
+      radial-gradient(140% 70% at 70% 20%, #000 20%, transparent 85%),
+      linear-gradient(to bottom, #000 50%, transparent 95%);
   }
 }

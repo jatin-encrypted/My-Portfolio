@@ -1,108 +1,82 @@
-"use client";
+import { ArrowDown, ArrowUpRight, FileText, GithubLogo } from "@phosphor-icons/react/ssr";
+import { SignalField } from "./signal-field";
+import { ScrollLink } from "./scroll-link";
+import { site } from "@/lib/data";
 
-import { motion } from "motion/react";
-import { ArrowRight, User } from "@phosphor-icons/react";
-import { CommitsGrid } from "@/components/ui/commits-grid";
-import { AsciiVisual } from "./ascii-visual";
-
-import type { Variants } from "motion/react";
-
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.15,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: [0.23, 1, 0.32, 1],
-    },
-  },
-};
-
-export function Hero() {
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    }
-  };
-
+function SplitName({ text, offset = 0 }: { text: string; offset?: number }) {
   return (
-    <section
-      id="hero"
-      aria-label="Introduction"
-      className="relative min-h-[100dvh] flex items-center justify-center pt-24 pb-12 px-6 sm:px-8 md:px-12 max-w-7xl mx-auto overflow-hidden"
-    >
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-        {/* Content Side (~58% visual weight on desktop) */}
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="show"
-          className="lg:col-span-7 flex flex-col justify-center text-left space-y-6 z-10"
+    <span className="inline-block whitespace-nowrap" aria-hidden>
+      {text.split("").map((ch, i) => (
+        <span key={i} className="name-letter" style={{ "--i": i + offset } as React.CSSProperties}>
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+export function Hero({ hasResume }: { hasResume: boolean }) {
+  return (
+    <section id="top" aria-label="Introduction" className="relative isolate min-h-[100dvh] overflow-hidden">
+      <div id="top-sentinel" aria-hidden className="absolute inset-x-0 top-0 h-24" />
+
+      <SignalField className="field-mask" />
+
+      <div className="relative mx-auto flex min-h-[100dvh] max-w-[1320px] flex-col justify-end px-5 pb-14 pt-28 sm:px-8 md:pb-20">
+        <p className="rise mb-8 inline-flex w-fit items-center gap-2.5 rounded-full border border-line-strong bg-background/60 py-1.5 pl-2.5 pr-3.5 text-[12.5px] text-muted-foreground backdrop-blur-md glass" style={{ "--d": "60ms" } as React.CSSProperties}>
+          <span className="relative grid size-2 place-items-center">
+            <span className="status-ping absolute inset-0 rounded-full bg-accent-ink" />
+            <span className="relative size-2 rounded-full bg-accent-ink" />
+          </span>
+          {site.availability}
+        </p>
+
+        <h1 className="font-wide text-[clamp(3rem,8.4vw,6rem)] font-bold leading-[0.92] tracking-[-0.035em] text-foreground">
+          <span className="sr-only">{site.name}</span>
+          <SplitName text="Jatin" />{" "}
+          <SplitName text="Kukreja" offset={6} />
+        </h1>
+
+        <p
+          className="rise mt-7 max-w-[34ch] text-[clamp(1.15rem,1.9vw,1.5rem)] leading-[1.35] tracking-[-0.01em] text-muted-foreground"
+          style={{ "--d": "520ms" } as React.CSSProperties}
         >
-          {/* Eyebrow / Salutation */}
-          <motion.div variants={itemVariants}>
-            <span className="font-mono text-sm text-muted-foreground tracking-wide flex items-center gap-2">
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              hey, I&apos;m
-            </span>
-          </motion.div>
+          I build AI agents, Web3 and secure systems where{" "}
+          <span className="text-foreground">the model proposes and deterministic rules decide.</span>
+        </p>
 
-          {/* Name Display - Interactive Commits Grid */}
-          <motion.div variants={itemVariants} className="w-full">
-            <h1 className="sr-only">Jatin Kukreja</h1>
-            <CommitsGrid text="Jatin Kukreja" />
-          </motion.div>
-
-          {/* Locked Identity / Subtitle */}
-          <motion.p
-            variants={itemVariants}
-            className="text-lg md:text-xl text-muted-foreground max-w-[45ch] leading-relaxed"
+        <div className="rise mt-10 flex flex-wrap items-center gap-3" style={{ "--d": "680ms" } as React.CSSProperties}>
+          <ScrollLink
+            to="work"
+            className="group inline-flex h-12 items-center gap-2.5 rounded-md bg-accent pl-5 pr-4 text-[15px] font-semibold text-accent-foreground transition-[transform,filter] duration-200 ease-[var(--ease-out-quint)] hover:brightness-105 active:scale-[0.97]"
           >
-            Developer building across AI, Web3, security, and modern software
-            systems.
-          </motion.p>
+            See the work
+            <ArrowDown size={16} weight="bold" className="transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:translate-y-0.5" />
+          </ScrollLink>
 
-          {/* Action Buttons */}
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-wrap items-center gap-4 pt-2"
-          >
-            <button
-              type="button"
-              onClick={() => scrollToSection("projects")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-accent text-accent-foreground font-medium text-sm transition-all duration-200 hover:brightness-110 press-feedback focus-visible:outline-2 focus-visible:outline-accent cursor-pointer shadow-lg shadow-accent/20"
+          {hasResume ? (
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener"
+              className="group inline-flex h-12 items-center gap-2.5 rounded-md border border-line-strong bg-background/50 px-5 text-[15px] font-medium text-foreground backdrop-blur-md transition-colors duration-200 hover:border-foreground/30 active:scale-[0.97] glass"
             >
-              <span>View Projects</span>
-              <ArrowRight size={16} weight="bold" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollToSection("about")}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-surface text-foreground font-medium text-sm border border-border transition-all duration-200 hover:bg-muted press-feedback focus-visible:outline-2 focus-visible:outline-accent cursor-pointer"
+              <FileText size={17} />
+              Résumé
+              <ArrowUpRight size={14} className="text-muted-foreground transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          ) : (
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex h-12 items-center gap-2.5 rounded-md border border-line-strong bg-background/50 px-5 text-[15px] font-medium text-foreground backdrop-blur-md transition-colors duration-200 hover:border-foreground/30 active:scale-[0.97] glass"
             >
-              <User size={16} />
-              <span>About Me</span>
-            </button>
-          </motion.div>
-        </motion.div>
-
-        {/* ASCII Video Visual (~42% visual weight on desktop) */}
-        <div className="lg:col-span-5 relative flex items-center justify-center w-full">
-          <AsciiVisual />
+              <GithubLogo size={17} />
+              GitHub
+              <ArrowUpRight size={14} className="text-muted-foreground transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          )}
         </div>
       </div>
     </section>

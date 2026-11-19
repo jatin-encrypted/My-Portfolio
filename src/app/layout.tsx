@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Mona_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { ThemeProvider } from "@/components/theme-provider";
 import { SkipToContent } from "@/components/skip-to-content";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const monaSans = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
   display: "swap",
+  axes: ["wdth"],
 });
 
 const geistMono = Geist_Mono({
@@ -22,12 +23,13 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://jatinkukreja.dev"
   ),
   title: {
-    default: "Jatin Kukreja — Developer",
+    default: "Jatin Kukreja, Developer: AI agents, Web3 and secure systems",
     template: "%s | Jatin Kukreja",
   },
   description:
-    "Portfolio of Jatin Kukreja. Developer building across AI, Web3, security, and modern software systems.",
+    "Jatin Kukreja builds AI agents, Web3 and secure systems where the model proposes and deterministic rules decide. Open to internships, full-time roles and collaborations.",
   keywords: [
+    "Jatin Kukreja",
     "developer",
     "portfolio",
     "React",
@@ -42,16 +44,17 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "/",
-    title: "Jatin Kukreja — Developer",
+    title: "Jatin Kukreja, Developer",
     description:
-      "Developer building across AI, Web3, security, and modern software systems.",
+      "AI agents, Web3 and secure systems where the model proposes and deterministic rules decide.",
     siteName: "Jatin Kukreja",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jatin Kukreja — Developer",
+    title: "Jatin Kukreja, Developer",
     description:
-      "Developer building across AI, Web3, security, and modern software systems.",
+      "AI agents, Web3 and secure systems where the model proposes and deterministic rules decide.",
+    creator: "@Jatink_8",
   },
   robots: {
     index: true,
@@ -66,6 +69,13 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#0a0b0d" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f4f5" },
+  ],
+};
+
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -74,6 +84,11 @@ const personJsonLd = {
   description:
     "Developer building across AI, Web3, security, and modern software systems.",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://jatinkukreja.dev",
+  sameAs: [
+    "https://github.com/jatin-encrypted",
+    "https://www.linkedin.com/in/jatin-kukreja-833883m/",
+    "https://x.com/Jatink_8",
+  ],
   knowsAbout: [
     "Python",
     "TypeScript",
@@ -121,7 +136,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${monaSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -130,7 +145,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground bg-grid-pattern relative selection:bg-accent/20 selection:text-accent">
+      <body className="grain relative flex min-h-full flex-col bg-background text-foreground">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

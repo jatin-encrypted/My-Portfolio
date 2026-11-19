@@ -1,103 +1,123 @@
-"use client";
-
-import { motion } from "motion/react";
-import { SectionWrapper } from "./section-wrapper";
-import { techStackCategories } from "@/lib/data";
 import {
-  Code,
-  Browsers,
-  LockKey,
   Database,
-  Brain,
-  Wrench,
-} from "@phosphor-icons/react";
+  Hammer,
+  HardHat,
+  Hash,
+  Key,
+  Lightning,
+  Password,
+  UsersThree,
+} from "@phosphor-icons/react/ssr";
+import { techStackCategories } from "@/lib/data";
+import { Reveal } from "./reveal";
+
+/** Brand marks from Simple Icons (CC0), stored in /public/logos. */
+const LOGOS: Record<string, string> = {
+  Python: "python",
+  TypeScript: "typescript",
+  "JavaScript (ES6+)": "javascript",
+  Solidity: "solidity",
+  "HTML/CSS": "html5",
+  React: "react",
+  "React Native": "react",
+  FastAPI: "fastapi",
+  Streamlit: "streamlit",
+  Tailwind: "tailwindcss",
+  Vite: "vite",
+  "ethers.js": "ethers",
+  SQLAlchemy: "sqlalchemy",
+  Pydantic: "pydantic",
+  "scikit-learn": "scikitlearn",
+  "Firebase Auth": "firebase",
+  JWT: "jsonwebtokens",
+  SQLite: "sqlite",
+  PostgreSQL: "postgresql",
+  "Gemini API": "googlegemini",
+  "Vertex AI": "googlecloud",
+  "HuggingFace Transformers": "huggingface",
+  PyTorch: "pytorch",
+  Git: "git",
+  GitHub: "github",
+  Docker: "docker",
+  "EAS Build": "expo",
+};
+
+/** Concepts without a brand mark get a drawn icon instead. */
+const ICONS: Record<string, React.ReactNode> = {
+  SQL: <Database size={18} />,
+  RBAC: <UsersThree size={18} />,
+  Bcrypt: <Password size={18} />,
+  "RSA-256": <Key size={18} />,
+  "SHA-256": <Hash size={18} />,
+  Groq: <Lightning size={18} />,
+  Hardhat: <HardHat size={18} />,
+  Foundry: <Hammer size={18} />,
+};
+
+const LABELS: Record<string, string> = {
+  "Frameworks / Libraries": "Frameworks and libraries",
+  "Security / Auth": "Security and auth",
+  "AI / ML": "AI and ML",
+  "Web3 / Dev Tools": "Web3 and dev tools",
+};
+
+function Mark({ skill }: { skill: string }) {
+  const slug = LOGOS[skill];
+  if (slug) {
+    return (
+      <span
+        aria-hidden
+        className="logo-mask size-[18px] shrink-0"
+        style={{ "--logo": `url(/logos/${slug}.svg)` } as React.CSSProperties}
+      />
+    );
+  }
+  return (
+    <span aria-hidden className="grid size-[18px] shrink-0 place-items-center">
+      {ICONS[skill] ?? <span className="size-1.5 rounded-full bg-current" />}
+    </span>
+  );
+}
 
 export function TechStack() {
-  const getCategoryIcon = (category: string) => {
-    switch (category) {
-      case "Languages":
-        return <Code size={18} className="text-accent" />;
-      case "Frameworks / Libraries":
-        return <Browsers size={18} className="text-emerald-500" />;
-      case "Security / Auth":
-        return <LockKey size={18} className="text-rose-500" />;
-      case "Databases":
-        return <Database size={18} className="text-amber-500" />;
-      case "AI / ML":
-        return <Brain size={18} className="text-sky-500" />;
-      case "Web3 / Dev Tools":
-        return <Wrench size={18} className="text-purple-500" />;
-      default:
-        return <Code size={18} className="text-accent" />;
-    }
-  };
-
   return (
-    <SectionWrapper id="stack">
-      <div className="space-y-12">
-        {/* Section Header */}
-        <div className="space-y-2">
-          <span className="font-mono text-xs text-accent uppercase tracking-widest">
-            04 / Competencies
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-            Technologies &amp; Systems
+    <section id="stack" aria-labelledby="stack-title" className="scroll-mt-16 border-t border-line">
+      <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 md:py-36">
+        <div className="max-w-[44rem]">
+          <h2
+            id="stack-title"
+            className="font-wide text-[clamp(2.4rem,5.6vw,4.25rem)] font-bold leading-[0.98] tracking-[-0.035em] text-foreground"
+          >
+            Stack
           </h2>
-          <p className="text-muted-foreground text-sm sm:text-base max-w-2xl">
-            Hands-on technical stack utilized across production infrastructure,
-            smart contracts, and machine learning pipelines.
+          <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
+            The tools behind the projects above, from smart contracts to model pipelines.
           </p>
         </div>
 
-        {/* Categories Stack */}
-        <div className="space-y-10">
-          {techStackCategories.map((categoryGroup, catIndex) => (
-            <motion.div
-              key={categoryGroup.category}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.45,
-                delay: catIndex * 0.06,
-                ease: [0.23, 1, 0.32, 1],
-              }}
-              viewport={{ once: true, margin: "-40px" }}
-              className="space-y-3.5"
-            >
-              {/* Category Header */}
-              <div className="flex items-center gap-2">
-                {getCategoryIcon(categoryGroup.category)}
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {categoryGroup.category}
-                </h3>
-              </div>
-
-              {/* Skills Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
-                {categoryGroup.skills.map((skill, sIndex) => (
-                  <motion.div
+        <div className="mt-16 grid gap-x-12 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {techStackCategories.map((group, gi) => (
+            <Reveal key={group.category} delay={(gi % 3) * 0.06}>
+              <h3 className="border-b border-line pb-3 text-[13px] font-medium text-foreground">
+                {LABELS[group.category] ?? group.category}
+              </h3>
+              <ul className="mt-2">
+                {group.skills.map((skill) => (
+                  <li
                     key={skill}
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    transition={{
-                      duration: 0.3,
-                      delay: sIndex * 0.025,
-                      ease: [0.23, 1, 0.32, 1],
-                    }}
-                    viewport={{ once: true }}
-                    className="group rounded-xl p-3 bg-surface border border-border/70 hover:border-accent/40 flex items-center gap-2.5 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-sm"
+                    className="group flex items-center gap-3.5 py-2.5 text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground"
                   >
-                    <div className="w-1.5 h-1.5 rounded-full bg-accent/60 group-hover:bg-accent transition-colors" />
-                    <span className="font-mono text-xs font-medium text-foreground tracking-tight truncate">
-                      {skill}
+                    <span className="text-faint transition-colors duration-200 group-hover:text-accent-ink">
+                      <Mark skill={skill} />
                     </span>
-                  </motion.div>
+                    {skill}
+                  </li>
                 ))}
-              </div>
-            </motion.div>
+              </ul>
+            </Reveal>
           ))}
         </div>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

@@ -1,69 +1,98 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { SectionWrapper } from "./section-wrapper";
-import { SmoothInput, SmoothTextarea } from "@/components/ui/skiper-ui/skiper106";
-import type { ContactFormData } from "@/lib/validators";
+import { useId, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
-  PaperPlaneRight,
+  ArrowUpRight,
+  Check,
   CheckCircle,
-  WarningCircle,
-  EnvelopeSimple,
+  Copy,
+  GithubLogo,
+  LinkedinLogo,
+  PaperPlaneTilt,
   SpinnerGap,
+  WarningCircle,
+  XLogo,
 } from "@phosphor-icons/react";
+import type { ContactFormData } from "@/lib/validators";
+import { site, socialLinks } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 function validateClientForm(data: ContactFormData): Record<string, string> {
   const errors: Record<string, string> = {};
   const name = data.name?.trim() || "";
-  if (name.length < 2) {
-    errors.name = "Name must be at least 2 characters";
-  } else if (name.length > 100) {
-    errors.name = "Name cannot exceed 100 characters";
-  }
+  if (name.length < 2) errors.name = "Please enter at least 2 characters.";
+  else if (name.length > 100) errors.name = "Please keep your name under 100 characters.";
 
   const email = data.email?.trim() || "";
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!email || !emailRegex.test(email)) {
-    errors.email = "Please provide a valid email address";
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.email = "That email doesn't look right. Check for typos.";
   }
 
   const message = data.message?.trim() || "";
-  if (message.length < 10) {
-    errors.message = "Message must be at least 10 characters";
-  } else if (message.length > 2000) {
-    errors.message = "Message cannot exceed 2000 characters";
-  }
-
-  if (data.honeypot && data.honeypot.length > 0) {
-    errors.honeypot = "Bot detected";
-  }
+  if (message.length < 10) errors.message = "Add a little more detail (10 characters minimum).";
+  else if (message.length > 2000) errors.message = "Please keep it under 2,000 characters.";
 
   return errors;
 }
 
+const SOCIAL_ICON: Record<string, React.ReactNode> = {
+  GitHub: <GithubLogo size={18} />,
+  LinkedIn: <LinkedinLogo size={18} />,
+  X: <XLogo size={18} />,
+};
+
+function Field({
+  label,
+  error,
+  children,
+  id,
+}: {
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+  id: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block text-[13px] font-medium text-foreground">
+        {label}
+      </label>
+      {children}
+      <AnimatePresence initial={false}>
+        {error && (
+          <motion.p
+            id={`${id}-error`}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden pt-1.5 text-[13px] text-destructive"
+          >
+            {error}
+          </motion.p>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+const inputClass =
+  "w-full rounded-md border bg-background px-3.5 py-3 text-[15px] text-foreground outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-faint hover:border-foreground/25 focus:border-accent-ink focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--accent-ink)_16%,transparent)]";
+
 export function Contact() {
-  const [formData, setFormData] = useState<ContactFormData>({
-    name: "",
-    email: "",
-    message: "",
-    honeypot: "",
-  });
-
+  const reduce = useReducedMotion();
+  const uid = useId();
+  const [form, setForm] = useState<ContactFormData>({ name: "", email: "", message: "", honeypot: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [deliveryStatus, setDeliveryStatus] = useState<{
-    delivered: boolean;
-    message: string;
-  } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<{ delivered: boolean; message: string } | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -73,239 +102,238 @@ export function Contact() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrors({});
     setServerError(null);
-
-    // Client-side validation
-    const clientErrors = validateClientForm(formData);
+    const clientErrors = validateClientForm(form);
+    setErrors(clientErrors);
     if (Object.keys(clientErrors).length > 0) {
-      setErrors(clientErrors);
+      const first = Object.keys(clientErrors)[0];
+      document.getElementById(`${uid}-${first}`)?.focus();
       return;
     }
 
-    setIsSubmitting(true);
-
+    setSubmitting(true);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(form),
       });
-
       const data = await res.json();
-
       if (res.ok && data.success) {
-        setIsSuccess(true);
-        setDeliveryStatus({
-          delivered: Boolean(data.delivered),
-          message: data.message || "Message received.",
-        });
-        setFormData({ name: "", email: "", message: "", honeypot: "" });
+        setResult({ delivered: Boolean(data.delivered), message: data.message || "Message received." });
+        setForm({ name: "", email: "", message: "", honeypot: "" });
       } else {
-        setServerError(data.message || "Failed to submit message. Please try again.");
+        setServerError(data.message || "Your message couldn't be sent. Please try again, or email me directly.");
       }
     } catch {
-      setServerError("Network error. Please try again later.");
+      setServerError("Network error. Check your connection and try again, or email me directly.");
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
+    }
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${site.email}`;
     }
   };
 
   return (
-    <SectionWrapper id="contact" className="max-w-xl">
-      <div className="space-y-8">
-        {/* Section Header */}
-        <div className="space-y-2 text-center">
-          <span className="font-mono text-xs text-accent uppercase tracking-widest">
-            05 / Dialogue
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
-            Let&apos;s connect
+    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-16 border-t border-line">
+      <div className="mx-auto grid max-w-[1320px] gap-14 px-5 py-24 sm:px-8 md:py-36 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-20">
+        <div>
+          <h2
+            id="contact-title"
+            className="font-wide text-[clamp(2.6rem,6.4vw,5rem)] font-bold leading-[0.95] tracking-[-0.04em] text-foreground"
+          >
+            Have a role or a hard problem?
+            <span className="block text-accent-ink">Let&apos;s talk.</span>
           </h2>
-          <p className="text-muted-foreground text-sm leading-relaxed max-w-md mx-auto">
-            Have an engineering proposal, inquiry about agent architectures, or
-            want to collaborate on a systems project? Reach out directly.
+          <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-muted-foreground">
+            Open to internships, full-time roles and collaborations. Email is the fastest way to
+            reach me.
           </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-2">
+            <a
+              href={`mailto:${site.email}`}
+              className="group inline-flex h-12 items-center gap-2.5 rounded-md bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-105 active:scale-[0.97]"
+            >
+              {site.email}
+              <ArrowUpRight size={15} weight="bold" className="transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+            <button
+              type="button"
+              onClick={copyEmail}
+              aria-label={copied ? "Email address copied" : "Copy email address"}
+              className="relative grid size-12 place-items-center rounded-md border border-line-strong text-muted-foreground transition-colors duration-200 hover:border-foreground/30 hover:text-foreground active:scale-[0.95]"
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={copied ? "done" : "copy"}
+                  initial={reduce ? false : { opacity: 0, scale: 0.6, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, scale: 0.6, filter: "blur(4px)" }}
+                  transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+                  className={copied ? "text-accent-ink" : undefined}
+                >
+                  {copied ? <Check size={18} weight="bold" /> : <Copy size={18} />}
+                </motion.span>
+              </AnimatePresence>
+              <span aria-live="polite" className="sr-only">
+                {copied ? "Copied" : ""}
+              </span>
+            </button>
+          </div>
+
+          <ul className="mt-12 flex flex-wrap gap-x-7 gap-y-3">
+            {socialLinks
+              .filter((s) => s.href.startsWith("http"))
+              .map((s) => (
+                <li key={s.name}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 text-[15px] text-muted-foreground transition-colors duration-200 hover:text-foreground"
+                  >
+                    {SOCIAL_ICON[s.name]}
+                    {s.name}
+                    <ArrowUpRight size={12} className="text-faint transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                  </a>
+                </li>
+              ))}
+          </ul>
         </div>
 
-        {/* Contact Form Card */}
-        <div className="rounded-2xl p-6 sm:p-8 bg-surface border border-border/80 shadow-sm relative overflow-hidden">
-          <AnimatePresence mode="wait">
-            {isSuccess ? (
+        <div className="rounded-md border border-line-strong bg-surface p-5 sm:p-7">
+          <AnimatePresence mode="wait" initial={false}>
+            {result ? (
               <motion.div
-                key="success"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                className="py-12 text-center space-y-4"
+                key="done"
+                initial={reduce ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="flex min-h-[420px] flex-col items-start justify-center gap-4"
+                role="status"
               >
-                <div className="inline-flex p-3 rounded-full bg-emerald-500/10 text-emerald-500">
-                  <CheckCircle size={44} weight="fill" />
-                </div>
-                <h3 className="text-xl font-bold text-foreground">
-                  {deliveryStatus?.delivered ? "Message sent" : "Form submission validated"}
+                <CheckCircle size={40} weight="duotone" className="text-accent-ink" />
+                <h3 className="font-wide text-2xl font-bold tracking-[-0.02em] text-foreground">
+                  {result.delivered ? "Message sent." : "Message checked, not delivered."}
                 </h3>
-                <p className="text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                  {deliveryStatus?.delivered
-                    ? "Thank you for reaching out. I will review your note and get back to you promptly."
-                    : deliveryStatus?.message ||
-                    "Your message was validated. Note: Automated email dispatch is not configured in this environment."}
+                <p className="max-w-[40ch] text-[15px] leading-relaxed text-muted-foreground">
+                  {result.delivered
+                    ? "Thanks for reaching out. I'll reply to the email you gave."
+                    : `${result.message} You can email me directly at ${site.email}.`}
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsSuccess(false);
-                    setDeliveryStatus(null);
-                  }}
-                  className="mt-4 px-5 py-2 text-xs font-semibold rounded-full bg-muted text-foreground hover:bg-muted/80 press-feedback"
+                  onClick={() => setResult(null)}
+                  className="mt-2 h-10 rounded-md border border-line-strong px-4 text-[13.5px] font-medium text-foreground transition-colors hover:border-foreground/30"
                 >
-                  Send another message
+                  Write another message
                 </button>
               </motion.div>
             ) : (
               <motion.form
                 key="form"
-                initial={{ opacity: 0 }}
+                initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onSubmit={handleSubmit}
-                className="space-y-5"
+                onSubmit={onSubmit}
                 noValidate
+                className="space-y-5"
+                aria-label="Contact form"
               >
+                <h3 className="text-[15px] font-semibold text-foreground">Or leave a message</h3>
+
                 {serverError && (
-                  <div className="p-3 rounded-xl bg-destructive/10 border border-destructive/20 text-xs text-destructive flex items-center gap-2">
-                    <WarningCircle size={16} />
-                    <span>{serverError}</span>
+                  <div role="alert" className="flex items-start gap-2.5 rounded-md border border-destructive/30 bg-destructive/[0.06] p-3 text-[13.5px] text-destructive">
+                    <WarningCircle size={18} className="mt-px shrink-0" />
+                    {serverError}
                   </div>
                 )}
 
-                {/* Honeypot field (hidden from normal view) */}
                 <div className="hidden" aria-hidden="true">
-                  <label htmlFor="website-hp">Website</label>
+                  <label htmlFor={`${uid}-hp`}>Website</label>
                   <input
-                    id="website-hp"
+                    id={`${uid}-hp`}
                     type="text"
                     name="website"
                     tabIndex={-1}
                     autoComplete="off"
-                    value={formData.honeypot}
-                    onChange={(e) =>
-                      setFormData({ ...formData, honeypot: e.target.value })
-                    }
+                    value={form.honeypot}
+                    onChange={(e) => setForm({ ...form, honeypot: e.target.value })}
                   />
                 </div>
 
-                {/* Name Field */}
-                <div>
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-medium text-foreground/80 mb-1.5"
-                  >
-                    Name
-                  </label>
-                  <SmoothInput
-                    id="contact-name"
-                    name="name"
-                    type="text"
-                    required
-                    placeholder="Your name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? "name-error" : undefined}
-                    wrapperClassName={
-                      errors.name
-                        ? "border-destructive/60 bg-destructive/5"
-                        : undefined
-                    }
-                  />
-                  {errors.name && (
-                    <p id="name-error" className="text-xs text-destructive mt-1">
-                      {errors.name}
-                    </p>
-                  )}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Name" id={`${uid}-name`} error={errors.name}>
+                    <input
+                      id={`${uid}-name`}
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Your name"
+                      value={form.name}
+                      onChange={onChange}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? `${uid}-name-error` : undefined}
+                      className={cn(inputClass, errors.name ? "border-destructive/60" : "border-line-strong")}
+                    />
+                  </Field>
+                  <Field label="Email" id={`${uid}-email`} error={errors.email}>
+                    <input
+                      id={`${uid}-email`}
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@company.com"
+                      value={form.email}
+                      onChange={onChange}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? `${uid}-email-error` : undefined}
+                      className={cn(inputClass, errors.email ? "border-destructive/60" : "border-line-strong")}
+                    />
+                  </Field>
                 </div>
 
-                {/* Email Field (Skiper106 SmoothInput) */}
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-medium text-foreground/80 mb-1.5"
-                  >
-                    Email
-                  </label>
-                  <SmoothInput
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    required
-                    placeholder="your.email@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? "email-error" : undefined}
-                    wrapperClassName={
-                      errors.email
-                        ? "border-destructive/60 bg-destructive/5"
-                        : undefined
-                    }
-                  />
-                  {errors.email && (
-                    <p id="email-error" className="text-xs text-destructive mt-1">
-                      {errors.email}
-                    </p>
-                  )}
-                </div>
-
-                {/* Message Field (Skiper106 SmoothTextarea) */}
-                <div>
-                  <label
-                    htmlFor="contact-message"
-                    className="block text-xs font-medium text-foreground/80 mb-1.5"
-                  >
-                    Message
-                  </label>
-                  <SmoothTextarea
-                    id="contact-message"
+                <Field label="Message" id={`${uid}-message`} error={errors.message}>
+                  <textarea
+                    id={`${uid}-message`}
                     name="message"
-                    rows={4}
-                    required
-                    placeholder="Project proposal, systems question, or inquiry..."
-                    value={formData.message}
-                    onChange={handleChange}
+                    rows={6}
+                    placeholder="The role, the project, or the problem you're working on."
+                    value={form.message}
+                    onChange={onChange}
                     aria-invalid={Boolean(errors.message)}
-                    aria-describedby={errors.message ? "message-error" : undefined}
-                    wrapperClassName={
-                      errors.message
-                        ? "border-destructive/60 bg-destructive/5"
-                        : undefined
-                    }
+                    aria-describedby={errors.message ? `${uid}-message-error` : undefined}
+                    className={cn(inputClass, "resize-y", errors.message ? "border-destructive/60" : "border-line-strong")}
+                    data-lenis-prevent
                   />
-                  {errors.message && (
-                    <p id="message-error" className="text-xs text-destructive mt-1">
-                      {errors.message}
-                    </p>
-                  )}
-                </div>
+                </Field>
 
-                {/* Submit Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-accent text-accent-foreground font-semibold text-sm transition-all duration-200 hover:brightness-110 press-feedback focus-visible:outline-2 focus-visible:outline-accent cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shadow-md shadow-accent/20"
+                  disabled={submitting}
+                  className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-md bg-foreground text-[15px] font-semibold text-background transition-[opacity,transform] duration-200 hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSubmitting ? (
+                  {submitting ? (
                     <>
                       <SpinnerGap size={18} className="animate-spin" />
-                      <span>Sending...</span>
+                      Sending
                     </>
                   ) : (
                     <>
-                      <span>Send Message</span>
-                      <PaperPlaneRight size={18} weight="bold" />
+                      Send message
+                      <PaperPlaneTilt size={17} weight="bold" />
                     </>
                   )}
                 </button>
@@ -313,18 +341,7 @@ export function Contact() {
             )}
           </AnimatePresence>
         </div>
-
-        {/* Fallback Contact Note */}
-        <div className="text-center pt-2">
-          <a
-            href="mailto:jkukreja407@gmail.com"
-            className="inline-flex items-center gap-2 font-mono text-xs text-muted-foreground hover:text-accent transition-colors duration-150 press-feedback"
-          >
-            <EnvelopeSimple size={15} />
-            <span>Or email directly: jkukreja407@gmail.com</span>
-          </a>
-        </div>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

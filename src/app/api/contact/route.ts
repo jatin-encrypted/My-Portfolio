@@ -2,6 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import { contactSchema } from "@/lib/validators";
 
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -26,6 +34,10 @@ export async function POST(req: NextRequest) {
     }
 
     const { name, email, message } = result.data;
+    // Visitor input is untrusted: escape it before it goes into the HTML email.
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message);
     const recipientEmail = process.env.CONTACT_TO_EMAIL;
     const fromEmail =
       process.env.RESEND_FROM_EMAIL || "Portfolio Contact <onboarding@resend.dev>";
@@ -61,7 +73,7 @@ export async function POST(req: NextRequest) {
           </h2>
           <div style="background-color: #18181b; padding: 16px; border-radius: 8px; border: 1px solid #27272a; margin: 16px 0;">
             <p style="margin: 0 0 8px 0; font-size: 14px; color: #a1a1aa;">
-              <strong style="color: #f4f4f5;">From:</strong> ${name} (<a href="mailto:${email}" style="color: #38bdf8; text-decoration: none;">${email}</a>)
+              <strong style="color: #f4f4f5;">From:</strong> ${safeName} (<a href="mailto:${safeEmail}" style="color: #38bdf8; text-decoration: none;">${safeEmail}</a>)
             </p>
             <p style="margin: 0; font-size: 13px; color: #71717a;">
               <strong style="color: #a1a1aa;">Received:</strong> ${new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" })} IST
@@ -71,10 +83,10 @@ export async function POST(req: NextRequest) {
             <p style="margin: 0 0 8px 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #71717a;">
               Message Content
             </p>
-            <div style="margin: 0; font-size: 15px; line-height: 1.6; color: #f4f4f5; white-space: pre-wrap;">${message}</div>
+            <div style="margin: 0; font-size: 15px; line-height: 1.6; color: #f4f4f5; white-space: pre-wrap;">${safeMessage}</div>
           </div>
           <p style="margin: 20px 0 0 0; font-size: 12px; color: #52525b; text-align: center;">
-            Sent from Jatin Kukreja Portfolio Form &bull; Reply to this email to reply directly to ${name}
+            Sent from Jatin Kukreja Portfolio Form &bull; Reply to this email to reply directly to ${safeName}
           </p>
         </div>
       `,

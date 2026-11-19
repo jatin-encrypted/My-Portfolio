@@ -1,6 +1,24 @@
+export type DiagramRole = "input" | "model" | "rule" | "exec" | "output";
+
+export interface DiagramNode {
+  id: string;
+  label: string;
+  detail?: string;
+  role: DiagramRole;
+}
+
+export interface ProjectDiagram {
+  caption: string;
+  nodes: DiagramNode[];
+  /** Pairs of node ids. Defaults to a straight chain through `nodes`. */
+  edges?: [string, string][];
+}
+
 export interface Project {
   id: string;
   title: string;
+  /** Event or setting the project belongs to, shown above the title. */
+  context?: string;
   status: "BUILDING" | "COMPLETED";
   tagline: string;
   description: string;
@@ -10,6 +28,7 @@ export interface Project {
   teamName?: string;
   problemStatement?: string;
   achievement?: string;
+  diagram: ProjectDiagram;
   links: {
     github?: string;
     live?: string;
@@ -24,7 +43,7 @@ export const projects: Project[] = [
     status: "BUILDING",
     tagline: "Making merchants ready for AI buyers.",
     description:
-      "A merchant-side infrastructure layer. Merchant Data → Commerce Passport → MCP Tools → Buyer Mandate + Merchant Policy → Razorpay → Verification → Decision Receipt + Audit. The core principle: LLM proposes. Deterministic rules authorize. Razorpay executes.",
+      "Merchant-side infrastructure that lets AI buyer agents shop safely. A merchant's catalog becomes a Commerce Passport exposed through MCP tools. Every agent proposal is checked against the buyer's mandate and the merchant's policy before Razorpay executes, and each decision leaves a receipt and an audit trail.",
     techStack: [
       "FastAPI",
       "Python",
@@ -38,6 +57,18 @@ export const projects: Project[] = [
       "MCP Python SDK",
       "Razorpay Orders API",
     ],
+    diagram: {
+      caption: "LLM proposes. Deterministic rules authorize. Razorpay executes.",
+      nodes: [
+        { id: "data", label: "Merchant data", role: "input" },
+        { id: "passport", label: "Commerce Passport", role: "model" },
+        { id: "mcp", label: "MCP tools", detail: "agent-facing", role: "model" },
+        { id: "policy", label: "Mandate + policy", detail: "deterministic check", role: "rule" },
+        { id: "razorpay", label: "Razorpay", detail: "Orders API", role: "exec" },
+        { id: "verify", label: "Verification", role: "rule" },
+        { id: "receipt", label: "Decision receipt", detail: "+ audit trail", role: "output" },
+      ],
+    },
     links: {
       github: "https://github.com/jatin-encrypted/MandeX",
       live: "ADD_LIVE_LINK",
@@ -47,9 +78,9 @@ export const projects: Project[] = [
     id: "spin2x",
     title: "Spin2X",
     status: "COMPLETED",
-    tagline: "Decentralized Spin-the-Wheel Game on Monad.",
+    tagline: "A provably fair spin-the-wheel game on Monad.",
     description:
-      "On-chain game loop with provably fair randomness via keccak256(blockhash, sender). Chain detection/switching for Monad Testnet, hook-based React Native frontend, MetaMask wallet integration.",
+      "An on-chain game loop with provably fair randomness from keccak256(blockhash, sender). Automatic chain detection and switching for Monad Testnet, a hook-based React Native frontend and MetaMask wallet integration.",
     techStack: [
       "React Native",
       "Solidity",
@@ -59,6 +90,16 @@ export const projects: Project[] = [
       "Docker",
       "MetaMask",
     ],
+    diagram: {
+      caption: "Every spin is settled on-chain, so anyone can verify the result.",
+      nodes: [
+        { id: "wallet", label: "MetaMask", detail: "player wallet", role: "input" },
+        { id: "chain", label: "Chain check", detail: "Monad Testnet", role: "rule" },
+        { id: "contract", label: "Spin contract", detail: "Solidity", role: "exec" },
+        { id: "rand", label: "keccak256", detail: "blockhash, sender", role: "rule" },
+        { id: "result", label: "Outcome", detail: "on-chain, verifiable", role: "output" },
+      ],
+    },
     links: {
       github: "https://github.com/jatin-encrypted/Spin2x-Dapp",
       live: "https://spin2x-dapp.vercel.app/",
@@ -68,10 +109,20 @@ export const projects: Project[] = [
     id: "lowkey-secure",
     title: "LowKey Secure",
     status: "COMPLETED",
-    tagline: "Privacy-First Event Access & Identity Platform.",
+    tagline: "Privacy-first event access and identity.",
     description:
-      "Consent-driven identity and event access with tiered RBAC, privacy risk classification, and anonymized attendance tracking. Includes an AI Privacy Advisor powered by Llama-3 via Groq that reasons over aggregate statistics only — never raw attendee data.",
+      "Consent-driven identity and event access with tiered RBAC, privacy risk classification and anonymized attendance tracking. An AI Privacy Advisor (Llama-3 via Groq) reasons over aggregate statistics only, never raw attendee data.",
     techStack: ["React 19", "FastAPI", "SQLite", "JWT", "RSA-256", "Tailwind"],
+    diagram: {
+      caption: "The AI advisor only ever sees aggregates, never raw attendee data.",
+      nodes: [
+        { id: "identity", label: "Attendee identity", role: "input" },
+        { id: "consent", label: "Consent + RBAC", detail: "tiered access", role: "rule" },
+        { id: "anon", label: "Anonymized attendance", role: "exec" },
+        { id: "agg", label: "Aggregate stats", detail: "risk classified", role: "rule" },
+        { id: "advisor", label: "Privacy Advisor", detail: "Llama-3 via Groq", role: "model" },
+      ],
+    },
     links: {
       github: "https://github.com/Jay-Dosi/LowKey-secure",
       live: "https://lowkey-secure-noe9.onrender.com/login",
@@ -79,7 +130,8 @@ export const projects: Project[] = [
   },
   {
     id: "isro-varna",
-    title: "ISRO Bharatiya Antariksh Hackathon 2026 — VARNA",
+    title: "VARNA",
+    context: "ISRO Bharatiya Antariksh Hackathon 2026",
     status: "COMPLETED",
     tagline: "Making infrared satellite imagery easier to interpret.",
     description:
@@ -97,6 +149,16 @@ export const projects: Project[] = [
     problemStatement: "PS-10",
     achievement:
       "Selected by ISRO's Space Applications Centre for a direct Solution Review with ISRO evaluators.",
+    diagram: {
+      caption: "Generated colour is checked against a geospatial foundation model.",
+      nodes: [
+        { id: "ir", label: "Raw IR image", detail: "colourless", role: "input" },
+        { id: "sr", label: "IRSRMamba", detail: "super-resolution", role: "model" },
+        { id: "bbd", label: "Brownian Bridge", detail: "diffusion colourization", role: "model" },
+        { id: "prithvi", label: "Prithvi-EO-2.0", detail: "grounding check", role: "rule" },
+        { id: "out", label: "Interpretable image", role: "output" },
+      ],
+    },
     links: {
       presentation: "ADD_PRESENTATION_LINK",
     },
@@ -116,7 +178,7 @@ export const experience: Experience[] = [
     organization: "Cipher LNMIIT",
     subtitle: "Cyber Security & Blockchain Club",
     role: "Web3 Domain Member",
-    period: "2024–2026",
+    period: "2024-2026",
     description: null,
   },
 ];
@@ -130,7 +192,7 @@ export interface Leadership {
 export const leadership: Leadership[] = [
   {
     role: "Basketball Club Coordinator",
-    period: "2026–Present",
+    period: "2026-Present",
     description: null,
   },
 ];
@@ -177,6 +239,13 @@ export const techStackCategories: TechCategory[] = [
     skills: ["Hardhat", "Foundry", "Git", "GitHub", "Docker", "EAS Build"],
   },
 ];
+
+export const site = {
+  name: "Jatin Kukreja",
+  email: "jkukreja407@gmail.com",
+  github: "https://github.com/jatin-encrypted",
+  availability: "Open to internships, full-time roles and collaborations",
+};
 
 export const socialLinks = [
   { name: "GitHub", href: "https://github.com/jatin-encrypted", icon: "GithubLogo" },

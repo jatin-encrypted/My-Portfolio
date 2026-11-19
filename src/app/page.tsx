@@ -1,29 +1,30 @@
-import { Preloader } from "@/components/preloader";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { Navbar } from "@/components/navbar";
 import { Hero } from "@/components/hero";
+import { Work } from "@/components/work";
 import { About } from "@/components/about";
-import { Experience } from "@/components/experience";
-import { Projects } from "@/components/projects";
 import { TechStack } from "@/components/tech-stack";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
-import { Skiper46 } from "@/components/ui/skiper-ui/skiper46";
+import { CommandPalette } from "@/components/command-palette";
+
+// The résumé link only appears once public/resume.pdf exists.
+const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
 
 export default function Home() {
   return (
     <>
-      <Preloader />
       <Navbar />
-      <main id="main-content" className="flex-1 flex flex-col">
-        <Hero />
+      <main id="main-content" className="flex-1">
+        <Hero hasResume={hasResume} />
+        <Work />
         <About />
-        <Experience />
-        <Projects />
         <TechStack />
         <Contact />
       </main>
       <Footer />
-      <Skiper46 fixed position="bottom-left" />
+      <CommandPalette hasResume={hasResume} />
     </>
   );
 }

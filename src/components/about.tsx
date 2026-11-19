@@ -1,98 +1,77 @@
-"use client";
+import { experience, leadership } from "@/lib/data";
+import { AsciiPortrait } from "./ascii-portrait";
+import { Reveal } from "./reveal";
 
-import {
-  GithubLogo,
-  LinkedinLogo,
-  XLogo,
-  EnvelopeSimple,
-  ArrowUpRight,
-} from "@phosphor-icons/react";
-import { SectionWrapper } from "./section-wrapper";
-import { socialLinks, isRealLink } from "@/lib/data";
+const timeline = [
+  ...experience.map((e) => ({
+    title: e.organization,
+    role: e.role,
+    detail: e.subtitle,
+    period: e.period,
+  })),
+  ...leadership.map((l) => ({
+    title: l.role,
+    role: "Campus leadership",
+    detail: null as string | null,
+    period: l.period,
+  })),
+];
 
 export function About() {
-  const renderIcon = (name: string) => {
-    switch (name) {
-      case "GitHub":
-        return <GithubLogo size={18} weight="bold" className="shrink-0" />;
-      case "LinkedIn":
-        return <LinkedinLogo size={18} weight="bold" className="shrink-0" />;
-      case "X":
-      case "Twitter":
-        return <XLogo size={18} weight="bold" className="shrink-0" />;
-      case "Email":
-        return <EnvelopeSimple size={18} weight="bold" className="shrink-0" />;
-      default:
-        return <ArrowUpRight size={16} className="shrink-0" />;
-    }
-  };
-
   return (
-    <SectionWrapper id="about" className="max-w-4xl">
-      <div className="space-y-8">
-        {/* Section Header */}
-        <div className="space-y-2">
-          <span className="font-mono text-xs text-accent uppercase tracking-widest">
-            01 / Identity
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+    <section id="about" aria-labelledby="about-title" className="scroll-mt-16 border-t border-line">
+      <div className="mx-auto grid max-w-[1320px] gap-12 px-5 py-24 sm:px-8 md:py-36 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+        <Reveal className="mx-auto w-full max-w-[420px] lg:sticky lg:top-28 lg:mx-0 lg:self-start">
+          <AsciiPortrait />
+        </Reveal>
+
+        <div>
+          <h2
+            id="about-title"
+            className="font-wide text-[clamp(2.4rem,5.6vw,4.25rem)] font-bold leading-[0.98] tracking-[-0.035em] text-foreground"
+          >
             About
           </h2>
-        </div>
 
-        {/* Bio Body */}
-        <div className="space-y-5 text-base sm:text-lg text-muted-foreground leading-relaxed">
-          <p>
-            I am a software engineer focused on building robust architectures
-            across <strong className="text-foreground font-semibold">AI agents</strong>,{" "}
-            <strong className="text-foreground font-semibold">Web3 infrastructure</strong>, and{" "}
-            <strong className="text-foreground font-semibold">secure systems</strong>.
-            My core interest lies where deterministic authorization rules govern
-            probabilistic LLM reasoning — making sure autonomy is backed by strict
-            auditability.
-          </p>
-          <p>
-            From on-chain provably fair game loops on Monad to merchant-side
-            commerce passports enabling autonomous buyers via MCP, I enjoy solving
-            unconventional system bottlenecks from first principles.
-          </p>
-          <p>
-            Whether implementing zero-knowledge-adjacent privacy models or
-            validating super-resolution satellite diffusion pipelines, I prioritize
-            reproducible technical depth over hype.
-          </p>
-        </div>
+          <Reveal className="mt-8 space-y-5 text-[clamp(1.05rem,1.45vw,1.25rem)] leading-[1.6] text-muted-foreground">
+            <p>
+              I&apos;m a developer working across{" "}
+              <span className="text-foreground">AI agents</span>,{" "}
+              <span className="text-foreground">Web3 infrastructure</span> and{" "}
+              <span className="text-foreground">secure systems</span>. The problem I keep coming back
+              to: letting probabilistic LLM reasoning act in the real world while deterministic rules
+              stay in charge, so every action can be audited.
+            </p>
+            <p>
+              That has meant provably fair game loops on Monad, merchant-side commerce passports that
+              let AI buyers transact through MCP, privacy models where AI only ever sees aggregates,
+              and validating super-resolution diffusion pipelines for satellite imagery.
+            </p>
+            <p>I like solving system bottlenecks from first principles, and I value reproducible depth over hype.</p>
+          </Reveal>
 
-        {/* Tactile Social Buttons */}
-        <div className="pt-4 border-t border-border/40 space-y-3">
-          <span className="font-mono text-xs text-muted-foreground uppercase tracking-wider block">
-            Channels & Direct
-          </span>
-          <div className="flex flex-wrap items-center gap-3">
-            {socialLinks
-              .filter((social) => isRealLink(social.href))
-              .map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  target={social.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-border/80 bg-surface/80 hover:bg-surface text-foreground text-sm font-medium transition-all duration-200 ease-out hover:border-accent/50 hover:-translate-y-0.5 hover:shadow-sm press-feedback focus-visible:outline-2 focus-visible:outline-accent"
-                  aria-label={`Open Jatin's ${social.name}`}
+          <div id="experience" className="mt-16 scroll-mt-28">
+            <h3 className="text-[13px] font-medium text-foreground">Experience and leadership</h3>
+            <ul className="mt-4 border-t border-line">
+              {timeline.map((item) => (
+                <li
+                  key={item.title}
+                  className="grid gap-x-6 gap-y-1 border-b border-line py-5 sm:grid-cols-[minmax(0,1fr)_auto]"
                 >
-                  <span className="text-muted-foreground group-hover:text-accent transition-colors duration-200">
-                    {renderIcon(social.name)}
-                  </span>
-                  <span>{social.name}</span>
-                  <ArrowUpRight
-                    size={14}
-                    className="text-muted-foreground/60 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200"
-                  />
-                </a>
+                  <div>
+                    <p className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">{item.title}</p>
+                    <p className="mt-1 text-[14.5px] text-muted-foreground">
+                      {item.role}
+                      {item.detail && <span className="text-faint">, {item.detail}</span>}
+                    </p>
+                  </div>
+                  <p className="tabular font-mono text-[12.5px] text-muted-foreground sm:pt-1.5">{item.period}</p>
+                </li>
               ))}
+            </ul>
           </div>
         </div>
       </div>
-    </SectionWrapper>
+    </section>
   );
 }

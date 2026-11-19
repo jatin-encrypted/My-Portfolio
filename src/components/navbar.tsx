@@ -1,120 +1,122 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { List, X } from "@phosphor-icons/react";
-import { ThemeToggleButton } from "@/components/ui/skiper-ui/skiper26";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Command, List, X } from "@phosphor-icons/react";
+import { ThemeToggle } from "./theme-toggle";
+import { openCommandPalette } from "./command-palette";
+import { scrollToId } from "@/lib/scroll";
+import { cn } from "@/lib/utils";
+
+const noop = () => () => {};
 
 const NAV_LINKS = [
-  { name: "About", href: "#about" },
-  { name: "Experience", href: "#experience" },
-  { name: "Projects", href: "#projects" },
-  { name: "Stack", href: "#stack" },
-  { name: "Contact", href: "#contact" },
+  { name: "Work", id: "work" },
+  { name: "About", id: "about" },
+  { name: "Stack", id: "stack" },
+  { name: "Contact", id: "contact" },
 ];
 
 export function Navbar() {
-  const [activeSection, setActiveSection] = useState<string>("hero");
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [active, setActive] = useState<string>("top");
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const isMac = useSyncExternalStore(
+    noop,
+    () => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent),
+    () => true
+  );
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 40);
-    };
+    const sentinel = document.getElementById("top-sentinel");
+    const topObserver = new IntersectionObserver(([entry]) =>
+      setScrolled(!entry.isIntersecting)
+    );
+    if (sentinel) topObserver.observe(sentinel);
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = ["hero", "about", "experience", "projects", "stack", "contact"];
-    const observer = new IntersectionObserver(
+    const sectionObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
+          if (entry.isIntersecting) setActive(entry.target.id);
         });
       },
-      { rootMargin: "-30% 0px -50% 0px", threshold: 0 }
+      { rootMargin: "-40% 0px -55% 0px" }
     );
-
-    sections.forEach((id) => {
+    ["top", ...NAV_LINKS.map((l) => l.id)].forEach((id) => {
       const el = document.getElementById(id);
-      if (el) observer.observe(el);
+      if (el) sectionObserver.observe(el);
     });
 
-    return () => observer.disconnect();
+    return () => {
+      topObserver.disconnect();
+      sectionObserver.disconnect();
+    };
   }, []);
 
-  // Keyboard accessibility: Escape key closes mobile navigation drawer
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-      }
-    };
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileMenuOpen]);
-
-  const handleNavClick = (href: string) => {
-    setMobileMenuOpen(false);
-    const target = document.querySelector(href);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+  const go = (id: string) => {
+    setMenuOpen(false);
+    scrollToId(id);
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 flex justify-center px-4 pt-3 pb-2 pointer-events-none">
+    <header className="fixed inset-x-0 top-0 z-50">
+      <div
+        className={cn(
+          "absolute inset-0 border-b transition-[background-color,border-color,backdrop-filter] duration-300",
+          scrolled || menuOpen
+            ? "glass border-line bg-background/75 backdrop-blur-xl backdrop-saturate-150"
+            : "border-transparent bg-transparent"
+        )}
+      />
       <nav
-        aria-label="Main Navigation"
-        className={`pointer-events-auto h-12 md:h-13 px-3 md:px-4 rounded-full flex items-center justify-between gap-4 md:gap-8 transition-all duration-300 border ${
-          isScrolled
-            ? "bg-surface/85 backdrop-blur-xl border-border/80 shadow-md shadow-black/5"
-            : "bg-surface/60 backdrop-blur-md border-border/50 shadow-none"
-        }`}
+        aria-label="Main"
+        className="relative mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-6 px-5 sm:px-8"
       >
-        {/* Monogram / Brand */}
         <a
-          href="#hero"
+          href="#top"
           onClick={(e) => {
             e.preventDefault();
-            handleNavClick("#hero");
+            go("top");
           }}
-          className="font-mono font-bold text-sm tracking-tighter px-2.5 py-1 rounded-full text-foreground hover:text-accent transition-colors duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-accent"
-          aria-label="Jatin Kukreja Home"
+          className="group flex items-center gap-2.5 rounded-md text-sm font-semibold tracking-tight text-foreground"
+          aria-label="Jatin Kukreja, back to top"
         >
-          JK<span className="text-accent">.</span>
+          <span className="grid size-7 place-items-center rounded-[5px] bg-foreground font-wide text-[11px] font-bold text-background transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-rotate-6">
+            JK
+          </span>
+          <span className="hidden sm:inline">Jatin Kukreja</span>
         </a>
 
-        {/* Desktop Nav Items */}
-        <div className="hidden md:flex items-center gap-1">
+        <div className="hidden items-center gap-1 md:flex">
           {NAV_LINKS.map((link) => {
-            const isActive = activeSection === link.href.slice(1);
+            const isActive = active === link.id;
             return (
               <a
-                key={link.name}
-                href={link.href}
+                key={link.id}
+                href={`#${link.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleNavClick(link.href);
+                  go(link.id);
                 }}
-                className={`relative px-3 py-1.5 text-xs font-medium rounded-full transition-colors duration-200 press-feedback focus-visible:outline-2 focus-visible:outline-accent ${
-                  isActive
-                    ? "text-foreground font-semibold"
-                    : "text-muted-foreground hover:text-foreground hover:bg-foreground/5"
-                }`}
+                aria-current={isActive ? "location" : undefined}
+                className={cn(
+                  "relative rounded-md px-3.5 py-2 text-[13px] font-medium transition-colors duration-200",
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                )}
               >
                 {link.name}
                 {isActive && (
                   <motion.span
-                    layoutId="active-nav-pill"
-                    className="absolute inset-0 bg-foreground/5 rounded-full -z-10 border border-foreground/10"
-                    transition={{ type: "spring", duration: 0.45, bounce: 0 }}
+                    layoutId="nav-active"
+                    className="absolute inset-x-3.5 -bottom-[1px] h-px bg-accent-ink"
+                    transition={{ type: "spring", duration: 0.4, bounce: 0 }}
                   />
                 )}
               </a>
@@ -122,57 +124,73 @@ export function Navbar() {
           })}
         </div>
 
-        {/* Right Actions: Theme Toggle + Mobile Menu Trigger */}
-        <div className="flex items-center gap-1.5">
-          <div className="scale-75 origin-center">
-            <ThemeToggleButton />
-          </div>
-
+        <div className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-1.5 rounded-full text-foreground hover:bg-foreground/5 press-feedback focus-visible:outline-2 focus-visible:outline-accent"
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
+            onClick={openCommandPalette}
+            className="hidden h-9 items-center gap-2 rounded-md border border-line-strong px-2.5 text-[12px] text-muted-foreground transition-colors duration-200 hover:border-foreground/25 hover:text-foreground sm:flex"
+            aria-label="Open command menu"
           >
-            {mobileMenuOpen ? <X size={18} /> : <List size={18} />}
+            <span>Search</span>
+            <kbd className="flex items-center gap-0.5 rounded-[3px] bg-foreground/[0.07] px-1.5 py-0.5 font-mono text-[10px]">
+              {isMac ? <Command size={10} weight="bold" /> : "Ctrl "}K
+            </kbd>
+          </button>
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            className="grid size-9 place-items-center rounded-md text-foreground hover:bg-foreground/[0.06] md:hidden"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+          >
+            {menuOpen ? <X size={18} /> : <List size={18} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Drawer Overlay */}
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {menuOpen && (
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -10 }}
-            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-            className="pointer-events-auto fixed top-18 left-4 right-4 z-50 p-4 rounded-2xl bg-surface/95 backdrop-blur-2xl border border-border shadow-2xl flex flex-col gap-2 md:hidden"
+            id="mobile-menu"
+            initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+            animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+            exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="glass relative border-b border-line bg-background/95 backdrop-blur-xl md:hidden"
           >
-            {NAV_LINKS.map((link, idx) => {
-              const isActive = activeSection === link.href.slice(1);
-              return (
+            <div className="flex flex-col px-5 pb-6 pt-2">
+              {NAV_LINKS.map((link, i) => (
                 <motion.a
-                  key={link.name}
-                  href={link.href}
-                  initial={{ opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.04, duration: 0.2 }}
+                  key={link.id}
+                  href={`#${link.id}`}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.04 + i * 0.04, duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                   onClick={(e) => {
                     e.preventDefault();
-                    handleNavClick(link.href);
+                    go(link.id);
                   }}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-accent/10 text-accent font-semibold"
-                      : "text-foreground hover:bg-muted"
-                  }`}
+                  className={cn(
+                    "border-b border-line py-4 font-wide text-2xl font-semibold tracking-tight",
+                    active === link.id ? "text-accent-ink" : "text-foreground"
+                  )}
                 >
                   {link.name}
                 </motion.a>
-              );
-            })}
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openCommandPalette();
+                }}
+                className="mt-5 flex h-11 items-center justify-center gap-2 rounded-md border border-line-strong text-sm text-muted-foreground"
+              >
+                Search and quick actions
+              </button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
