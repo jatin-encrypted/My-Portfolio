@@ -42,7 +42,8 @@ Visitors open the site on laptops between other tabs and on phones from LinkedIn
 
 ## Evidence on Hand
 
-- Projects with real repos/links in `src/lib/data.ts`: MandeX (building), Spin2X (live), LowKey Secure (live), ISRO Bharatiya Antariksh Hackathon 2026 VARNA (selected for direct Solution Review by ISRO's Space Applications Centre).
+- Projects with real repos/links in `src/lib/data.ts`: MandeX (building), PrivaScore (live on Railway; LNMIIT mini project; 0.87 evidence-state accuracy on its 15-policy gold set per its README), Nightshift (team build, Nebius x NVIDIA Global AI Hackathon; owner's repo is a fork of the team repo by Aryesh Singh), Spin2X (live), LowKey Secure (live; owner's own repo jatin-encrypted/LowKey-secure). All come from the owner's pinned GitHub repos. On 2026-11-29 the owner removed VARNA and the portfolio itself from the showcase; VARNA's ISRO selection may still be mentioned in About.
+- Stack-to-project wiring lives in `stackUsage` (`src/lib/data.ts`); every cable must trace to a project's stack, description or repo dependency files.
 - Experience: Cipher LNMIIT (Web3 Domain Member, 2024-2026); Basketball Club Coordinator (2026-present).
 - Social: GitHub jatin-encrypted, LinkedIn, X @Jatink_8, email.
 - Absent, never fabricate: photo, testimonials, metrics, employer logos, user counts, MandeX live link, VARNA presentation link.
@@ -51,5 +52,5 @@ Visitors open the site on laptops between other tabs and on phones from LinkedIn
 
 1. Show the mechanism, do not just claim it.
 2. Clarity for non-engineers, depth for engineers, on the same page.
-3. Fast first: nothing should block reading (no preloaders, no gated content).
+3. Fast first: nothing should block reading. The owner asked for a first-visit loader (2026-11-29); it is allowed only because the page renders and paints beneath it, it shows once per session, any input skips it, and it never outlasts ~2.5s. No gated content.
 4. Every claim on the page is true and checkable.

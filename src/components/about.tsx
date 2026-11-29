@@ -1,6 +1,7 @@
 import { experience, leadership } from "@/lib/data";
 import { AsciiPortrait } from "./ascii-portrait";
 import { Reveal } from "./reveal";
+import { HorizontalReveal } from "./horizontal-reveal";
 
 const timeline = [
   ...experience.map((e) => ({
@@ -33,19 +34,28 @@ export function About() {
             About
           </h2>
 
+          <HorizontalReveal
+            className="mt-8 max-w-[34ch] text-[clamp(1.45rem,2.5vw,2.15rem)] font-medium leading-[1.28] tracking-[-0.015em] text-muted-foreground"
+            segments={[
+              { text: "I'm a developer working across " },
+              { text: "AI agents", strong: true },
+              { text: ", " },
+              { text: "Web3 infrastructure", strong: true },
+              { text: " and " },
+              { text: "secure systems", strong: true },
+              {
+                text: ". The problem I keep coming back to: letting probabilistic LLM reasoning act in the real world while deterministic rules stay in charge, so every action can be audited.",
+              },
+            ]}
+          />
+
           <Reveal className="mt-8 space-y-5 text-[clamp(1.05rem,1.45vw,1.25rem)] leading-[1.6] text-muted-foreground">
             <p>
-              I&apos;m a developer working across{" "}
-              <span className="text-foreground">AI agents</span>,{" "}
-              <span className="text-foreground">Web3 infrastructure</span> and{" "}
-              <span className="text-foreground">secure systems</span>. The problem I keep coming back
-              to: letting probabilistic LLM reasoning act in the real world while deterministic rules
-              stay in charge, so every action can be audited.
-            </p>
-            <p>
               That has meant provably fair game loops on Monad, merchant-side commerce passports that
-              let AI buyers transact through MCP, privacy models where AI only ever sees aggregates,
-              and validating super-resolution diffusion pipelines for satellite imagery.
+              let AI buyers transact through MCP, privacy-policy scoring where every finding must quote
+              the policy word for word, a hackathon bug hunter that only reports what replays, privacy
+              models where AI only ever sees aggregates, and validating super-resolution diffusion
+              pipelines for satellite imagery.
             </p>
             <p>I like solving system bottlenecks from first principles, and I value reproducible depth over hype.</p>
           </Reveal>

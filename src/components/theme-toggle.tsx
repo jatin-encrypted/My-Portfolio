@@ -1,8 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "@phosphor-icons/react";
+import { m } from "motion/react";
 import { cn } from "@/lib/utils";
 
 const noop = () => () => {};
@@ -35,6 +35,48 @@ export function useThemeSwitch() {
   return { resolvedTheme, toggle };
 }
 
+const EASE = { ease: "easeInOut", duration: 0.35 } as const;
+
+/**
+ * Sun that eclipses into a moon: the Skiper UI 4 "classic" theme toggle
+ * (after toggles.dev by Alfie Jones), wired to next-themes. It shows the
+ * current theme; the label names the action.
+ */
+function EclipseIcon({ dark }: { dark: boolean }) {
+  const clip = useId();
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden fill="currentColor" strokeLinecap="round" className="size-[18px]">
+      <clipPath id={clip}>
+        <m.path
+          initial={false}
+          animate={{ x: dark ? -12 : 0, y: dark ? 10 : 0 }}
+          transition={EASE}
+          d="M0-5h30a1 1 0 0 0 9 13v24H0Z"
+        />
+      </clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <m.circle initial={false} animate={{ r: dark ? 10 : 8 }} transition={EASE} cx="16" cy="16" />
+        <m.g
+          initial={false}
+          animate={{ rotate: dark ? -100 : 0, scale: dark ? 0.5 : 1, opacity: dark ? 0 : 1 }}
+          transition={EASE}
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <path d="M16 5.5v-4" />
+          <path d="M16 30.5v-4" />
+          <path d="M1.5 16h4" />
+          <path d="M26.5 16h4" />
+          <path d="m23.4 8.6 2.8-2.8" />
+          <path d="m5.7 26.3 2.9-2.9" />
+          <path d="m5.8 5.8 2.8 2.8" />
+          <path d="m23.4 23.4 2.9 2.9" />
+        </m.g>
+      </g>
+    </svg>
+  );
+}
+
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, toggle } = useThemeSwitch();
   const mounted = useSyncExternalStore(noop, () => true, () => false);
@@ -53,7 +95,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         className
       )}
     >
-      {isDark ? <Sun size={17} weight="regular" /> : <Moon size={17} weight="regular" />}
+      <EclipseIcon dark={isDark} />
     </button>
   );
 }

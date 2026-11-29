@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowUpRight,
   Check,
@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import type { ContactFormData } from "@/lib/validators";
 import { site, socialLinks } from "@/lib/data";
+import { SmoothInput, SmoothTextarea } from "./smooth-field";
 import { cn } from "@/lib/utils";
 
 function validateClientForm(data: ContactFormData): Record<string, string> {
@@ -61,7 +62,7 @@ function Field({
       {children}
       <AnimatePresence initial={false}>
         {error && (
-          <motion.p
+          <m.p
             id={`${id}-error`}
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
@@ -70,7 +71,7 @@ function Field({
             className="overflow-hidden pt-1.5 text-[13px] text-destructive"
           >
             {error}
-          </motion.p>
+          </m.p>
         )}
       </AnimatePresence>
     </div>
@@ -163,7 +164,7 @@ export function Contact() {
           <div className="mt-10 flex flex-wrap items-center gap-2">
             <a
               href={`mailto:${site.email}`}
-              className="group inline-flex h-12 items-center gap-2.5 rounded-md bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-105 active:scale-[0.97]"
+              className="cta-accent group inline-flex h-12 items-center gap-2.5 rounded-md bg-accent px-5 text-[15px] font-semibold text-accent-foreground transition-[filter,transform] duration-200 hover:brightness-105 active:scale-[0.97]"
             >
               {site.email}
               <ArrowUpRight size={15} weight="bold" className="transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
@@ -175,7 +176,7 @@ export function Contact() {
               className="relative grid size-12 place-items-center rounded-md border border-line-strong text-muted-foreground transition-colors duration-200 hover:border-foreground/30 hover:text-foreground active:scale-[0.95]"
             >
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
+                <m.span
                   key={copied ? "done" : "copy"}
                   initial={reduce ? false : { opacity: 0, scale: 0.6, filter: "blur(4px)" }}
                   animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
@@ -184,7 +185,7 @@ export function Contact() {
                   className={copied ? "text-accent-ink" : undefined}
                 >
                   {copied ? <Check size={18} weight="bold" /> : <Copy size={18} />}
-                </motion.span>
+                </m.span>
               </AnimatePresence>
               <span aria-live="polite" className="sr-only">
                 {copied ? "Copied" : ""}
@@ -212,10 +213,10 @@ export function Contact() {
           </ul>
         </div>
 
-        <div className="rounded-md border border-line-strong bg-surface p-5 sm:p-7">
+        <div className="paper rounded-md border border-line-strong bg-surface p-5 sm:p-7">
           <AnimatePresence mode="wait" initial={false}>
             {result ? (
-              <motion.div
+              <m.div
                 key="done"
                 initial={reduce ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -240,9 +241,9 @@ export function Contact() {
                 >
                   Write another message
                 </button>
-              </motion.div>
+              </m.div>
             ) : (
-              <motion.form
+              <m.form
                 key="form"
                 initial={reduce ? false : { opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -276,7 +277,7 @@ export function Contact() {
 
                 <div className="grid gap-5 sm:grid-cols-2">
                   <Field label="Name" id={`${uid}-name`} error={errors.name}>
-                    <input
+                    <SmoothInput
                       id={`${uid}-name`}
                       name="name"
                       type="text"
@@ -290,10 +291,13 @@ export function Contact() {
                     />
                   </Field>
                   <Field label="Email" id={`${uid}-email`} error={errors.email}>
-                    <input
+                    <SmoothInput
                       id={`${uid}-email`}
                       name="email"
-                      type="email"
+                      type="text"
+                      inputMode="email"
+                      autoCapitalize="none"
+                      spellCheck={false}
                       autoComplete="email"
                       placeholder="you@company.com"
                       value={form.email}
@@ -306,7 +310,7 @@ export function Contact() {
                 </div>
 
                 <Field label="Message" id={`${uid}-message`} error={errors.message}>
-                  <textarea
+                  <SmoothTextarea
                     id={`${uid}-message`}
                     name="message"
                     rows={6}
@@ -337,7 +341,7 @@ export function Contact() {
                     </>
                   )}
                 </button>
-              </motion.form>
+              </m.form>
             )}
           </AnimatePresence>
         </div>

@@ -7,7 +7,7 @@ import { About } from "@/components/about";
 import { TechStack } from "@/components/tech-stack";
 import { Contact } from "@/components/contact";
 import { Footer } from "@/components/footer";
-import { CommandPalette } from "@/components/command-palette";
+import { CommandPaletteHost } from "@/components/command-palette-host";
 
 // The résumé link only appears once public/resume.pdf exists.
 const hasResume = existsSync(join(process.cwd(), "public", "resume.pdf"));
@@ -24,7 +24,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-      <CommandPalette hasResume={hasResume} />
+      <CommandPaletteHost hasResume={hasResume} />
     </>
   );
 }

@@ -22,11 +22,23 @@ export function AsciiPortrait() {
   }, []);
 
   return (
-    <div className="relative aspect-[480/472] w-full overflow-hidden rounded-md border border-line-strong bg-[#050506]">
+    <div className="paper relative aspect-[480/472] w-full overflow-hidden rounded-md border border-line-strong bg-[#050506]">
+      {/* The still loads lazily under the video; a <video poster> would download on page load. */}
+      <picture>
+        <source srcSet="/ascii-poster.avif" type="image/avif" />
+        <img
+          src="/ascii-poster.jpg"
+          alt=""
+          width={480}
+          height={472}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+        />
+      </picture>
       <video
         ref={ref}
         src="/ASCII.mp4"
-        poster="/ascii-poster.jpg"
         muted
         loop
         playsInline

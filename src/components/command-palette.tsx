@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowSquareOut,
   ArrowRight,
@@ -18,12 +18,10 @@ import {
 import { site, socialLinks, projects } from "@/lib/data";
 import { scrollToId } from "@/lib/scroll";
 import { useThemeSwitch } from "./theme-toggle";
+import { openProject } from "./work";
+import { SmoothInput } from "./smooth-field";
 
-export const OPEN_PALETTE_EVENT = "jk:open-palette";
-
-export function openCommandPalette() {
-  window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
-}
+import { OPEN_PALETTE_EVENT } from "@/lib/palette";
 
 type Item = {
   id: string;
@@ -47,8 +45,8 @@ function score(item: Item, q: string) {
   return i === needle.length ? 1 : 0;
 }
 
-export function CommandPalette({ hasResume }: { hasResume: boolean }) {
-  const [open, setOpen] = useState(false);
+export function CommandPalette({ hasResume, initialOpen = false }: { hasResume: boolean; initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -103,7 +101,11 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
         hint: p.tagline,
         keywords: p.techStack.join(" "),
         icon: <ArrowRight size={16} />,
-        run: () => go(`project-${p.id}`),
+        run: () => {
+          setOpen(false);
+          // Let the dialog release scroll lock, then open the case file.
+          requestAnimationFrame(() => requestAnimationFrame(() => openProject(p.id)));
+        },
       })),
       {
         id: "copy-email",
@@ -218,7 +220,7 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
         {open && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
-              <motion.div
+              <m.div
                 className="fixed inset-0 z-[70] bg-background/60 backdrop-blur-sm glass"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -232,7 +234,7 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
               aria-describedby={undefined}
               onKeyDown={onKeyDown}
             >
-              <motion.div
+              <m.div
                 className="fixed left-1/2 top-[14vh] z-[71] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-md border border-line-strong bg-surface shadow-[0_24px_80px_-12px_rgb(0_0_0/0.45)] outline-none"
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.98, filter: "blur(4px)" }}
                 animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
@@ -242,7 +244,8 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
                 <Dialog.Title className="sr-only">Command menu</Dialog.Title>
                 <div className="flex items-center gap-3 border-b border-line px-4">
                   <MagnifyingGlass size={17} className="shrink-0 text-muted-foreground" />
-                  <input
+                  <SmoothInput
+                    wrapperClassName="min-w-0 flex-1"
                     autoFocus
                     value={query}
                     onChange={(e) => {
@@ -292,7 +295,7 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
                             className="relative flex cursor-pointer items-center gap-3 rounded-[4px] px-3 py-2.5 text-sm"
                           >
                             {isActive && (
-                              <motion.span
+                              <m.span
                                 layoutId="palette-active"
                                 className="absolute inset-0 rounded-[4px] bg-foreground/[0.06]"
                                 transition={{ type: "spring", duration: 0.25, bounce: 0 }}
@@ -322,7 +325,7 @@ export function CommandPalette({ hasResume }: { hasResume: boolean }) {
                   <span><kbd>↵</kbd> select</span>
                   <span className="ml-auto"><kbd>⌘K</kbd> toggle</span>
                 </div>
-              </motion.div>
+              </m.div>
             </Dialog.Content>
           </Dialog.Portal>
         )}

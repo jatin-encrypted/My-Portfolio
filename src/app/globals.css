@@ -1,6 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -14,8 +12,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
-  --color-surface-foreground: var(--foreground);
-  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-faint: var(--faint);
   --color-line: var(--line);
@@ -23,11 +19,6 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent-ink: var(--accent-ink);
-  --color-border: var(--line-strong);
-  --color-input: var(--line-strong);
-  --color-ring: var(--accent-ink);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--foreground);
   --color-destructive: var(--destructive);
 
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
@@ -47,9 +38,8 @@
   --background: #f3f4f5;
   --surface: #ffffff;
   --foreground: #0c0e11;
-  --muted: #e8eaec;
   --muted-foreground: #4f555d;
-  --faint: #868c94;
+  --faint: #676d75;
   --line: rgb(12 14 17 / 0.08);
   --line-strong: rgb(12 14 17 / 0.14);
   --accent: #c4f04a;
@@ -59,19 +49,8 @@
   --destructive: #c42b2b;
   --field-line: 12 14 17;
   --field-glow: 59 100 0;
-
-  /* shadcn compatibility */
-  --card: var(--surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--surface);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: var(--muted);
-  --secondary-foreground: var(--foreground);
-  --border: var(--line-strong);
-  --input: var(--line-strong);
-  --ring: var(--accent-ink);
+  /* Paper on paper: light surfaces lift with a soft, offset shadow. */
+  --shadow-paper: 0 1px 2px rgb(12 14 17 / 0.05), 0 14px 36px -18px rgb(12 14 17 / 0.22);
 
   color-scheme: light;
 }
@@ -80,9 +59,8 @@
   --background: #0a0b0d;
   --surface: #111316;
   --foreground: #eceef0;
-  --muted: #171a1e;
   --muted-foreground: #9aa0a8;
-  --faint: #636971;
+  --faint: #767c85;
   --line: rgb(236 238 240 / 0.07);
   --line-strong: rgb(236 238 240 / 0.13);
   --accent: #c4f04a;
@@ -91,6 +69,7 @@
   --destructive: #ff6b6b;
   --field-line: 236 238 240;
   --field-glow: 196 240 74;
+  --shadow-paper: 0 0 0 0 transparent;
 
   color-scheme: dark;
 }
@@ -153,6 +132,25 @@
   }
 }
 
+/* Light theme depth: cards sit on the page like paper. */
+.paper {
+  box-shadow: var(--shadow-paper);
+}
+
+/* Lime fills need an ink edge on light paper. */
+:root:not(.dark) .cta-accent {
+  box-shadow:
+    inset 0 0 0 1px rgb(59 100 0 / 0.28),
+    0 1px 2px rgb(12 14 17 / 0.08),
+    0 10px 22px -12px rgb(59 100 0 / 0.5);
+}
+
+/* Graph paper reads a touch stronger than a phosphor graticule. */
+:root:not(.dark) .scope-screen {
+  --grid: rgb(var(--field-line) / 0.075);
+  --tick: rgb(var(--field-line) / 0.22);
+}
+
 /* Numerals in data read as a column, not a sentence. */
 .tabular {
   font-variant-numeric: tabular-nums;
@@ -196,6 +194,21 @@
     animation: rise 0.9s var(--ease-out-expo) both;
     animation-delay: var(--d, 0ms);
   }
+
+  /* For the LCP text: moves in but is painted at full opacity from the first frame. */
+  .rise-soft {
+    animation: rise-soft 0.9s var(--ease-out-expo) both;
+    animation-delay: var(--d, 0ms);
+  }
+}
+
+@keyframes rise-soft {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
 @keyframes rise {
@@ -206,22 +219,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-/* ---------- Pipeline beams ---------- */
-@keyframes beam-dash {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: calc(var(--beam-travel) * 1px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .beam-pulse {
-    display: none;
   }
 }
 
@@ -242,9 +239,13 @@
   animation: status-ping 2.4s var(--ease-out-quint) infinite;
 }
 
-/* ---------- Mono logo rendered from an SVG mask, tinted by currentColor ---------- */
+/* ---------- Mono logo rendered from an SVG mask, tinted by currentColor ----------
+   The mask (and its request) only applies once the stack is near the viewport. */
 .logo-mask {
   display: inline-block;
+}
+
+[data-logos] .logo-mask {
   background-color: currentColor;
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
@@ -282,13 +283,6 @@
   }
   to {
     clip-path: circle(150% at var(--vt-x, 50%) var(--vt-y, 0%));
-  }
-}
-
-/* Touch: no sticky hover transforms. */
-@media (hover: none) {
-  .hover-lift:hover {
-    transform: none !important;
   }
 }
 
@@ -339,25 +333,268 @@
   }
 }
 
-/* ---------- Hero field: strongest top-right, quiet behind the text, gone at the fold ---------- */
-.field-mask {
-  -webkit-mask-image:
-    radial-gradient(115% 95% at 78% 30%, #000 25%, transparent 80%),
-    linear-gradient(to bottom, #000 62%, transparent 98%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    radial-gradient(115% 95% at 78% 30%, #000 25%, transparent 80%),
-    linear-gradient(to bottom, #000 62%, transparent 98%);
-  mask-composite: intersect;
+/* ---------- Boot loader: hidden unless the inline head script asked for it ---------- */
+.boot {
+  display: none;
 }
 
-@media (max-width: 767px) {
-  .field-mask {
-    -webkit-mask-image:
-      radial-gradient(140% 70% at 70% 20%, #000 20%, transparent 85%),
-      linear-gradient(to bottom, #000 50%, transparent 95%);
-    mask-image:
-      radial-gradient(140% 70% at 70% 20%, #000 20%, transparent 85%),
-      linear-gradient(to bottom, #000 50%, transparent 95%);
+:root[data-boot="on"] .boot {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: block;
+}
+
+.boot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.boot path {
+  fill: var(--background);
+}
+
+.boot-beam {
+  --w: min(440px, 64vw);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% - 1px);
+  width: var(--w);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent-ink);
+  transform: scaleX(0.01);
+  transition: opacity 0.25s ease-out;
+}
+
+.dark .boot-beam {
+  background: #eaffc4;
+  box-shadow:
+    0 0 12px 2px rgb(196 240 74 / 0.55),
+    0 0 44px 8px rgb(196 240 74 / 0.16);
+}
+
+.boot-readout {
+  --w: min(440px, 64vw);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: calc(50% + 16px);
+  display: flex;
+  width: var(--w);
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  transition: opacity 0.2s ease-out;
+}
+
+.boot.is-opening .boot-beam,
+.boot.is-opening .boot-readout {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-boot="on"] .boot-beam {
+    animation: boot-warm 0.9s var(--ease-out-expo) both;
+  }
+
+  /* The graticule powers on when the loader opens, not underneath it. */
+  :root[data-boot] .scope-screen {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes boot-warm {
+  from {
+    transform: scaleX(0.01);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(0.24);
+    opacity: 1;
+  }
+}
+
+/* ---------- Horizontal reveal: words close up into the line as it scrolls in ---------- */
+.h-reveal-word {
+  --lp: clamp(0, calc((var(--p, 1) * (var(--lines, 1) + 1.4) - var(--l, 0)) / 1.4), 1);
+  display: inline-block;
+  transform: translateX(calc((1 - var(--lp)) * (var(--w, 0) * 0.85em + var(--l, 0) * 1.5em + 1.2em)));
+  opacity: calc(0.1 + 0.9 * var(--lp));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h-reveal-word {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- Nav text roll: letters roll out and back in from the centre ---------- */
+.roll-ch {
+  display: inline-block;
+  transition: transform 0.5s var(--ease-out-quint);
+  transition-delay: var(--d, 0ms);
+}
+
+.roll-in .roll-ch {
+  transform: translateY(105%);
+}
+
+.group:hover .roll-out .roll-ch,
+.group:focus-visible .roll-out .roll-ch {
+  transform: translateY(-105%);
+}
+
+.group:hover .roll-in .roll-ch,
+.group:focus-visible .roll-in .roll-ch {
+  transform: translateY(0);
+}
+
+/* ---------- Progressive blur under the nav: masks here, blur amounts as Tailwind utilities in navbar.tsx ---------- */
+.progressive-blur > div {
+  position: absolute;
+  inset: 0;
+}
+
+.progressive-blur > div:nth-child(1) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+}
+
+.progressive-blur > div:nth-child(2) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 75%);
+}
+
+.progressive-blur > div:nth-child(3) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 55%);
+  mask-image: linear-gradient(to bottom, #000 20%, transparent 55%);
+}
+
+.progressive-blur > div:nth-child(4) {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--background) 88%, transparent) 0%,
+    color-mix(in oklab, var(--background) 55%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+/* ---------- Smooth caret ---------- */
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.smooth-caret-blink {
+  animation: caret-blink 1.05s steps(1, end) 0.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smooth-caret-blink {
+    animation: none;
+  }
+}
+
+/* ---------- Oscilloscope hero ---------- */
+
+/* The beam draws the name; the DOM letters stay for search, selection and fallback. */
+:root[data-scope] .scope-text {
+  color: transparent;
+}
+
+/* Graticule: 1 cm-style major divisions centred on the tube, minor ticks on the axes. */
+.scope-screen {
+  --div: clamp(64px, 10vw, 148px);
+  --grid: rgb(var(--field-line) / 0.055);
+  --tick: rgb(var(--field-line) / 0.17);
+  -webkit-mask-image: radial-gradient(125% 100% at 50% 42%, #000 48%, transparent 100%);
+  mask-image: radial-gradient(125% 100% at 50% 42%, #000 48%, transparent 100%);
+}
+
+.scope-graticule {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: var(--div) var(--div);
+  background-position: calc(50% + var(--div) / 2) calc(50% + var(--div) / 2);
+}
+
+.scope-axis-x {
+  background-image: linear-gradient(to right, var(--tick) 1px, transparent 1px);
+  background-size: calc(var(--div) / 5) 100%;
+  background-position: calc(50% + var(--div) / 10) 0;
+}
+
+.scope-axis-y {
+  background-image: linear-gradient(to bottom, var(--tick) 1px, transparent 1px);
+  background-size: 100% calc(var(--div) / 5);
+  background-position: 0 calc(50% + var(--div) / 10);
+}
+
+/* Phosphor bloom behind the glass, dark tube only. */
+.dark .scope-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 55% at 50% 40%, rgb(var(--field-glow) / 0.045), transparent 72%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scope-screen {
+    animation: scope-on 1s var(--ease-out-expo) both;
+  }
+
+  .scope-fade {
+    animation: scope-fade 0.9s var(--ease-out-quint) both;
+    animation-delay: var(--d, 0ms);
+  }
+
+  .scope-hint-arrow {
+    animation: hint-bob 1.8s var(--ease-out-quint) infinite;
+  }
+}
+
+@keyframes scope-on {
+  from {
+    opacity: 0;
+    transform: scaleY(0.012);
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes scope-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hint-bob {
+  0%,
+  100% {
+    transform: translateY(1.5px);
+  }
+  50% {
+    transform: translateY(-1.5px);
   }
 }

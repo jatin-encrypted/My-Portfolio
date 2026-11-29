@@ -8,7 +8,16 @@ export function Footer() {
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-[1320px] flex-col gap-6 px-5 py-10 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p>
-          &copy; {year} {site.name}. Designed and built by hand.
+          &copy; {year} {site.name}. Designed and built by hand. Some interactions adapted from{" "}
+          <a
+            href="https://skiper-ui.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-accent-ink"
+          >
+            Skiper UI
+          </a>
+          .
         </p>
         <div className="flex items-center gap-6">
           <p className="hidden md:block">
