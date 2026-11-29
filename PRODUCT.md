@@ -37,7 +37,7 @@ Visitors open the site on laptops between other tabs and on phones from LinkedIn
 ## Brand Commitments
 
 - Name: Jatin Kukreja. Monogram "JK".
-- Keep the ASCII animation `public/ASCII.mp4` (owner's choice, 2026-11-20).
+- About visual: the "Spider Man BND" ASCII loop from the 21st ASCII editor (owner's choice, 2026-11-30), self-hosted in `public/ascii/` and rendered by `src/components/ui/spider-man-bnd.tsx`. It replaced the earlier `ASCII.mp4`.
 - Voice: precise, first-person, engineering-literal. No hype words.
 
 ## Evidence on Hand
